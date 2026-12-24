@@ -113,10 +113,3 @@ window.UME_QUICK_LINKS = [
   { label: "YouTube", sub: "@umeonigiri_10", url: "https://youtube.com/@umeonigiri_10", icon: "i-youtube", brand: "youtube" },
 ];
 
-/* noteタブの「よく使う公開リンク」 */
-window.UME_NOTE_LINKS = [
-  { label: "X (Twitter) 本垢", sub: "@umeonigiri_10", url: "https://x.com/umeonigiri_10", icon: "i-x", brand: "x" },
-  { label: "YouTube", sub: "@umeonigiri_10", url: "https://youtube.com/@umeonigiri_10", icon: "i-youtube", brand: "youtube" },
-  { label: "ニコニコ動画", sub: "user/134965803", url: "https://www.nicovideo.jp/user/134965803", icon: "i-niconico", brand: "niconico" },
-  { label: "GitHub", sub: "@umeonigiri10", url: "https://github.com/umeonigiri10", icon: "i-github", brand: "github" },
-];

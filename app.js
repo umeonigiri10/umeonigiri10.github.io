@@ -1,6 +1,6 @@
 /* =========================================================
-   うめおにぎり — 公式リンクページ
-   画面の描画・タブ切替（#home / #accounts / #note）・
+   うめおにぎり — リンクまとめページ
+   画面の描画・タブ切替（#home / #accounts）・
    フィルタ・テーマ切替を担当します。
    データは accounts.js を編集してください。
    ========================================================= */
@@ -10,13 +10,11 @@
   var ACCOUNTS = window.UME_ACCOUNTS || { platforms: [] };
   var STATUS = window.UME_STATUS || {};
   var QUICK_LINKS = window.UME_QUICK_LINKS || [];
-  var NOTE_LINKS = window.UME_NOTE_LINKS || [];
 
-  var TABS = ["home", "accounts", "note"];
+  var TABS = ["home", "accounts"];
   var TAB_TITLES = {
-    home: "うめおにぎり | Official Links",
-    accounts: "アカウント一覧 | うめおにぎり",
-    note: "note | うめおにぎり"
+    home: "うめおにぎり",
+    accounts: "アカウント | うめおにぎり"
   };
   var STATUS_ORDER = ["active", "semi", "inactive"];
 
@@ -75,7 +73,7 @@
   }
 
   /* ---------------------------------------------------------
-     クイックアクセス / noteリンク
+     クイックアクセス
      --------------------------------------------------------- */
   function quickCard(link) {
     return '<a class="quick-card brand-' + esc(link.brand) + '" href="' + esc(link.url) + '" target="_blank" rel="noopener">' +
@@ -88,14 +86,14 @@
     '</a>';
   }
 
-  function renderQuickGrid(selector, links) {
-    var el = $(selector);
+  function renderQuickList() {
+    var el = $("#quick-grid");
     if (!el) return;
-    el.innerHTML = links.map(quickCard).join("");
+    el.innerHTML = QUICK_LINKS.map(quickCard).join("");
   }
 
   /* ---------------------------------------------------------
-     集計・ホームのサマリー
+     集計
      --------------------------------------------------------- */
   function computeTotals() {
     var totals = { all: 0, active: 0, semi: 0, inactive: 0 };
@@ -106,23 +104,6 @@
       });
     });
     return totals;
-  }
-
-  function renderSummary(totals) {
-    var totalEl = $("#summary-total");
-    if (totalEl) totalEl.textContent = String(totals.all);
-    var platEl = $("#summary-platforms");
-    if (platEl) platEl.textContent = (ACCOUNTS.platforms || []).length + " プラットフォーム";
-
-    var tiles = $("#summary-tiles");
-    if (!tiles) return;
-    tiles.innerHTML = STATUS_ORDER.map(function (key) {
-      var st = STATUS[key] || { label: key };
-      return '<span class="stat-tile ' + key + '">' +
-        '<span class="stat-num">' + totals[key] + '</span>' +
-        '<span class="stat-label">' + esc(st.label) + '</span>' +
-      '</span>';
-    }).join("");
   }
 
   /* ---------------------------------------------------------
@@ -174,10 +155,8 @@
     var list = $("#platform-list");
     if (!list) return;
     var empty = $("#empty-state");
-    var result = $("#filter-result");
 
     var shown = 0;
-    var visibleIndex = 0;
     var html = [];
 
     (ACCOUNTS.platforms || []).forEach(function (p) {
@@ -187,33 +166,26 @@
       if (!accounts.length) return;
 
       shown += accounts.length;
-      var countText = currentFilter === "all"
-        ? accounts.length + " アカウント"
-        : accounts.length + " / " + p.accounts.length + " アカウント";
 
       html.push(
-        '<article class="platform-card brand-' + esc(p.brand) + '" style="--i:' + visibleIndex + '">' +
+        '<article class="platform-card brand-' + esc(p.brand) + '">' +
           '<header class="platform-head">' +
             '<span class="platform-icon">' + icon(p.icon) + '</span>' +
             '<h3 class="platform-name">' + esc(p.name) + '</h3>' +
-            '<span class="platform-count">' + countText + '</span>' +
+            '<span class="platform-count">' + accounts.length + '</span>' +
           '</header>' +
           '<div class="account-list">' + accounts.map(accountRow).join("") + '</div>' +
         '</article>'
       );
-      visibleIndex += 1;
     });
 
     list.innerHTML = html.join("");
     if (empty) empty.hidden = shown !== 0;
-    if (result) {
-      var label = currentFilter === "all" ? "すべて" : (STATUS[currentFilter] && STATUS[currentFilter].label) || currentFilter;
-      result.textContent = shown === 0 ? "" : label + "：" + shown + "件を表示中";
-    }
   }
 
   /* ---------------------------------------------------------
-     タブ切替（URLハッシュ #home / #accounts / #note と連動）
+     タブ切替（URLハッシュ #home / #accounts と連動）
+     ※ #note など未知のハッシュは #home へフォールバック
      --------------------------------------------------------- */
   var nav = $(".segmented");
 
@@ -294,11 +266,12 @@
      --------------------------------------------------------- */
   var totals = computeTotals();
 
-  renderQuickGrid("#quick-grid", QUICK_LINKS);
-  renderQuickGrid("#note-links", NOTE_LINKS);
-  renderSummary(totals);
+  renderQuickList();
   renderChips(totals);
   renderPlatforms();
+
+  var ctaTotal = $("#cta-total");
+  if (ctaTotal) ctaTotal.textContent = String(totals.all);
 
   if (location.hash && TABS.indexOf(location.hash.slice(1)) === -1 && location.hash !== "#") {
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}

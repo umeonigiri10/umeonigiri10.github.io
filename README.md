@@ -1,4 +1,4 @@
-# うめおにぎり — 公式リンクページ
+# うめおにぎり — リンクまとめページ
 
 `@umeonigiri_10`（うめおにぎり）の公式ホームページ兼 SNS アカウント一覧です。
 GitHub Pages でそのまま配信できる静的サイト（HTML / CSS / JS のみ・ビルド不要）です。
@@ -9,8 +9,8 @@ GitHub Pages でそのまま配信できる静的サイト（HTML / CSS / JS の
 
 | ファイル | 役割 |
 | --- | --- |
-| `index.html` | ページの骨組み（ヒーロー・3タブ・SVGアイコン定義） |
-| `styles.css` | デザイン（Material 3 Expressive 風・ライト/ダーク配色） |
+| `index.html` | ページの骨組み（プロフィール・2タブ・SVGアイコン定義） |
+| `styles.css` | デザイン（シンプルな Material 3 Expressive 風・ライト/ダーク配色） |
 | `accounts.js` | **アカウント情報などのデータ定義（編集はここ）** |
 | `app.js` | 描画・タブ切替・フィルタ・テーマ切替の処理 |
 | `.nojekyll` | GitHub Pages でそのまま配信するための空ファイル |
@@ -46,17 +46,16 @@ GitHub Pages でそのまま配信できる静的サイト（HTML / CSS / JS の
 
    新しいブランド色は `styles.css` の `--brand-xxx`（ライト）と `[data-theme="dark"]` 内の `--brand-xxx`（ダーク）に追加し、`.brand-xxx { --brand: var(--brand-xxx); }` を足します。
 
-4. **ホームのクイックアクセス / noteタブのリンク**：`UME_QUICK_LINKS` / `UME_NOTE_LINKS` を編集します。
+4. **ホームのクイックアクセス**：`UME_QUICK_LINKS` を編集します。
 
-アカウント数・ステータスごとの件数・フィルタの数字は、`accounts.js` を書き換えれば自動で反映されます（`index.html` 内の「全15アカウント」「15」などの固定文言は、件数が変わったら合わせて書き換えてください）。
+アカウント数・ステータスごとの件数・フィルタの数字は、`accounts.js` を書き換えれば自動で反映されます。
 
 ## ページ構成
 
-- **ホーム**（`#home`）— ヒーロー、クイックアクセス、運営状況サマリー
-- **アカウント**（`#accounts`）— 凡例、ステータス別フィルタ、プラットフォーム別の一覧
-- **note**（`#note`）— note のメインカードとよく使う公開リンク
+- **ホーム**（`#home`）— プロフィール、主要リンク（クイックアクセス）、アカウント一覧へのボタン
+- **アカウント**（`#accounts`）— ステータス別フィルタ、プラットフォーム別の一覧
 
-URL の末尾に `#home` / `#accounts` / `#note` を付けると、そのタブを直接開けます。
+URL の末尾に `#home` / `#accounts` を付けると、そのタブを直接開けます（`#note` など未知のハッシュは `#home` として開きます）。
 
 ## テーマ（ライト / ダーク）
 
@@ -64,7 +63,7 @@ URL の末尾に `#home` / `#accounts` / `#note` を付けると、そのタブ�
 配色は `styles.css` 冒頭の CSS 変数（`:root` と `[data-theme="dark"]`）で管理しています。
 
 - 梅（Primary）：`--primary` / `--primary-container`
-- ごはん（ライト背景）：`--bg` / `--card` / `--surface-1`
+- ごはん（ライト背景）：`--bg` / `--surface-1` / `--surface-2`
 - 海苔（ダーク背景）：`[data-theme="dark"]` の `--bg: #111512` ほか
 
 ## 公開（GitHub Pages）
