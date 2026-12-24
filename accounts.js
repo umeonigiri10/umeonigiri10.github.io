@@ -3,29 +3,24 @@
    ---------------------------------------------------------
    アカウントの追加・削除・ステータス変更は、このファイルの
    platforms 配列を編集するだけでOKです。
-   （ホームの集計・フィルタ件数・一覧は自動で反映されます）
 
    status の種類:
-     "active"   … 運営中
-     "semi"     … たまに使う
-     "inactive" … ほぼ使わない
+     "active"   … 運営中（一覧ではバッジを付けない＝標準）
+     "semi"     … たまに使う（一覧に「たまに」バッジ）
+     "inactive" … ほぼ使わない（一覧に「非使用」バッジ）
    ========================================================= */
 
 window.UME_STATUS = {
   active: {
     label: "運営中",
-    badge: "運営中",
-    description: "メインで使っているアカウント",
   },
   semi: {
     label: "たまに使う",
     badge: "たまに",
-    description: "気が向いたときに使うアカウント",
   },
   inactive: {
     label: "ほぼ使わない",
     badge: "非使用",
-    description: "現在はほとんど使っていないアカウント",
   },
 };
 
@@ -105,11 +100,10 @@ window.UME_ACCOUNTS = {
   ],
 };
 
-/* ホームの「クイックアクセス」 */
+/* ホームの主なリンク */
 window.UME_QUICK_LINKS = [
-  { label: "X (Twitter) 本垢", sub: "@umeonigiri_10", url: "https://x.com/umeonigiri_10", icon: "i-x", brand: "x" },
+  { label: "X (Twitter)", sub: "@umeonigiri_10", url: "https://x.com/umeonigiri_10", icon: "i-x", brand: "x" },
   { label: "note", sub: "@umeonigiri_10", url: "https://note.com/umeonigiri_10", icon: "i-note", brand: "note" },
   { label: "GitHub", sub: "@umeonigiri10", url: "https://github.com/umeonigiri10", icon: "i-github", brand: "github" },
   { label: "YouTube", sub: "@umeonigiri_10", url: "https://youtube.com/@umeonigiri_10", icon: "i-youtube", brand: "youtube" },
 ];
-

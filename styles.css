@@ -1,14 +1,15 @@
 /* =========================================================
    うめおにぎり — リンクまとめページ
-   シンプルな Material 3 Expressive（トーナルサーフェス・ライト/ダーク対応）
+   シンプルな Material 3 Expressive（トーナル色面・ライト/ダーク対応）
+   ホーム / アカウント の2タブで1つの共通骨格を使う
    ========================================================= */
 
 /* ---------- テーマ変数（ライト：ごはんクリーム） ---------- */
 :root {
   color-scheme: light;
 
-  --font-sans: "Plus Jakarta Sans", "Noto Sans JP", system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
-  --font-jp: "Noto Sans JP", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-jp: "Noto Sans JP", system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans JP", system-ui, -apple-system, sans-serif;
 
   /* 梅（Primary） */
   --primary: #9F2E49;
@@ -22,16 +23,15 @@
   --surface-1: #F6EFE9;
   --surface-2: #EFE6DE;
   --outline: #E5D9CF;
+  --divider: #EADFD6;
 
   /* 文字 */
   --text: #2B1C1F;
   --text-2: #6F5B5E;
-  --text-3: #9A8587;
+  --text-3: #7F6C6F;
 
-  /* ステータス */
-  --st-active: #2E7D52;
-  --st-active-bg: #E2F2E8;
-  --st-semi: #B87314;
+  /* ステータス（例外バッジのみ） */
+  --st-semi: #96600F;
   --st-semi-bg: #FBEFD9;
   --st-inactive: #9B3A3A;
   --st-inactive-bg: #F7E3E3;
@@ -45,10 +45,11 @@
   --brand-note: #1FA88B;
   --brand-github: #24292F;
 
-  /* 角丸 */
-  --r-xl: 28px;
-  --r-lg: 24px;
-  --r-md: 14px;
+  /* 共通骨格 */
+  --shell-max: 688px;
+  --gutter: clamp(16px, 4vw, 24px);
+  --row-h: 56px;
+  --r-row: 14px;
 
   --ease-out: cubic-bezier(.2, .8, .2, 1);
 }
@@ -67,13 +68,12 @@
   --surface-1: #1A1F1B;
   --surface-2: #232924;
   --outline: #2E3730;
+  --divider: #252C26;
 
   --text: #F1EDE6;
   --text-2: #B9B4AA;
-  --text-3: #8C897F;
+  --text-3: #948F84;
 
-  --st-active: #7AD69E;
-  --st-active-bg: rgba(122, 214, 158, .14);
   --st-semi: #F2BE63;
   --st-semi-bg: rgba(242, 190, 99, .15);
   --st-inactive: #F09999;
@@ -91,23 +91,29 @@
 /* ---------- ベース ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html {
+  /* タブ切替でスクロールバーの有無が変わっても幅を動かさない */
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+}
 
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   font-family: var(--font-jp);
   font-size: 16px;
   line-height: 1.7;
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
-  transition: background-color .3s ease, color .3s ease;
-  overflow-x: hidden;
+  overflow-x: clip;
+  transition: background-color .25s ease, color .25s ease;
 }
 
-h1, h2, h3, p, ul { margin: 0; }
-ul { padding: 0; list-style: none; }
+h1, h2, h3, p { margin: 0; }
 a { color: inherit; }
 button { font-family: inherit; }
 svg { display: block; }
@@ -131,13 +137,14 @@ svg { display: block; }
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid color-mix(in srgb, var(--outline) 70%, transparent);
-  transition: background-color .3s ease, border-color .3s ease;
+  transition: background-color .25s ease, border-color .25s ease;
 }
 
 .topbar-inner {
-  max-width: 760px;
+  width: 100%;
+  max-width: var(--shell-max);
   margin: 0 auto;
-  padding: 10px 20px;
+  padding: 10px var(--gutter);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -153,35 +160,36 @@ svg { display: block; }
   border-radius: 999px;
   text-decoration: none;
   color: var(--text);
-  transition: background-color .2s ease;
+  transition: background-color .15s ease;
 }
 .brand:hover { background: var(--surface-1); }
-.brand:active { transform: scale(.96); }
 
 .brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
   display: grid;
   place-items: center;
   background: var(--primary-soft);
   flex-shrink: 0;
 }
-.brand-mark svg { width: 24px; height: 24px; }
+.brand-mark svg { width: 22px; height: 22px; }
 
 .brand-name { font-weight: 800; font-size: 15px; letter-spacing: .01em; white-space: nowrap; }
 
 /* セグメントタブ（ピル型・2タブ） */
 .segmented {
+  --seg-index: 0;
   position: relative;
   justify-self: center;
   display: flex;
-  width: min(300px, 100%);
+  width: min(280px, 100%);
   padding: 4px;
   background: var(--surface-1);
   border-radius: 999px;
-  transition: background-color .3s ease;
+  transition: background-color .25s ease;
 }
+html[data-tab="accounts"] .segmented { --seg-index: 1; }
 
 .seg-thumb {
   position: absolute;
@@ -191,8 +199,8 @@ svg { display: block; }
   width: calc((100% - 8px) / 2);
   border-radius: 999px;
   background: var(--primary-container);
-  transform: translateX(calc(var(--seg-index, 0) * 100%));
-  transition: transform .35s var(--ease-out), background-color .3s ease;
+  transform: translateX(calc(var(--seg-index) * 100%));
+  transition: transform .28s var(--ease-out), background-color .25s ease;
 }
 
 .seg-btn {
@@ -200,11 +208,12 @@ svg { display: block; }
   z-index: 1;
   flex: 1 1 0;
   min-width: 0;
+  height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 9px 10px;
+  padding: 0 10px;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -216,10 +225,9 @@ svg { display: block; }
   cursor: pointer;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-  transition: color .2s ease, transform .15s var(--ease-out);
+  transition: color .15s ease;
 }
 .seg-btn:hover { color: var(--text); }
-.seg-btn:active { transform: scale(.95); }
 .seg-btn[aria-selected="true"] { color: var(--on-primary-container); }
 
 .seg-icon { width: 16px; height: 16px; flex-shrink: 0; }
@@ -238,274 +246,119 @@ svg { display: block; }
   color: var(--text-2);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color .2s ease, color .2s ease, transform .15s var(--ease-out);
+  transition: background-color .15s ease, color .15s ease;
 }
 .theme-btn:hover { color: var(--primary); background: var(--surface-2); }
-.theme-btn:active { transform: scale(.92); }
 
 .theme-icon {
   position: absolute;
   width: 20px;
   height: 20px;
-  transition: transform .35s var(--ease-out), opacity .25s ease;
+  transition: transform .28s var(--ease-out), opacity .2s ease;
 }
 .theme-icon.sun { opacity: 0; transform: rotate(-90deg) scale(.5); }
 .theme-icon.moon { opacity: 1; transform: rotate(0) scale(1); }
 [data-theme="dark"] .theme-icon.sun { opacity: 1; transform: rotate(0) scale(1); }
 [data-theme="dark"] .theme-icon.moon { opacity: 0; transform: rotate(90deg) scale(.5); }
 
-/* ---------- ページ共通 ---------- */
+/* ---------- ページ共通（1つの骨格） ---------- */
 .page {
-  max-width: 760px;
+  flex: 1;
+  width: 100%;
+  max-width: var(--shell-max);
   margin: 0 auto;
-  padding: clamp(18px, 3vw, 30px) clamp(14px, 3vw, 24px) 28px;
+  padding: clamp(16px, 3vw, 24px) var(--gutter) 40px;
 }
 
-.panel { animation: panel-in .28s var(--ease-out) both; }
 .panel[hidden] { display: none; }
 
-@keyframes panel-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: none; }
+.page-title {
+  font-size: clamp(22px, 4vw, 26px);
+  font-weight: 800;
+  letter-spacing: -.01em;
+  line-height: 1.25;
 }
-
-.panel-head { margin: 2px 4px 14px; }
-.panel-title { font-size: clamp(22px, 3.2vw, 28px); font-weight: 800; letter-spacing: -.01em; line-height: 1.25; }
 
 /* ---------- ホーム：プロフィール ---------- */
 .profile {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: clamp(20px, 3vw, 28px);
-  border-radius: var(--r-xl);
-  background: var(--surface-1);
-  transition: background-color .3s ease;
+  gap: 14px;
+  padding: 4px 8px 20px;
 }
 
 .profile-avatar {
-  width: 58px;
-  height: 58px;
+  width: 52px;
+  height: 52px;
   flex-shrink: 0;
-  border-radius: 20px;
+  border-radius: 18px;
   display: grid;
   place-items: center;
   background: var(--primary-soft);
 }
-.profile-avatar svg { width: 38px; height: 38px; }
+.profile-avatar svg { width: 34px; height: 34px; }
 
 .profile-text { min-width: 0; }
-.profile-name {
-  font-size: clamp(24px, 3.6vw, 30px);
-  font-weight: 800;
-  letter-spacing: -.01em;
-  line-height: 1.2;
-}
+
 .profile-handle {
-  margin-top: 4px;
+  margin-top: 2px;
   font-family: var(--font-sans);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.4;
   color: var(--primary);
 }
-.profile-bio {
-  margin-top: 2px;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.6;
-  color: var(--text-2);
-}
 
-/* ---------- ホーム：主要リンク ---------- */
-.quick-list {
-  margin-top: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
+/* ---------- 共通：行リスト ---------- */
+.list { display: flex; flex-direction: column; }
 
-.quick-card {
-  --brand: var(--primary);
+.row {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 13px 16px;
-  border-radius: var(--r-lg);
-  background: var(--surface-1);
+  gap: 12px;
+  min-height: var(--row-h);
+  padding: 8px 8px;
+  border-radius: var(--r-row);
   color: var(--text);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color .2s ease, transform .15s var(--ease-out);
+  transition: background-color .15s ease;
 }
-.quick-card:hover { background: var(--surface-2); }
-.quick-card:active { transform: scale(.985); }
+.row + .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8px;
+  right: 8px;
+  height: 1px;
+  background: var(--divider);
+}
+.row:hover { background: var(--surface-1); }
+.row:active { background: var(--surface-2); }
 
-.icon-chip {
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
+.row-icon {
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
-  background: color-mix(in srgb, var(--brand) 12%, transparent);
-  color: var(--brand);
-}
-.icon-chip svg { width: 20px; height: 20px; }
-
-.quick-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
-.quick-label { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.quick-sub { font-family: var(--font-sans); font-size: 12px; font-weight: 600; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-.quick-arrow {
-  margin-left: auto;
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  color: var(--text-3);
-  transition: transform .2s var(--ease-out), color .2s ease;
-}
-.quick-card:hover .quick-arrow { color: var(--brand); transform: translate(2px, -2px); }
-
-/* アカウント一覧へのアクションボタン */
-.accounts-cta {
-  margin-top: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 16px 20px;
-  border-radius: 999px;
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: 15px;
-  font-weight: 800;
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color .2s ease, transform .15s var(--ease-out);
-}
-.accounts-cta:hover { background: color-mix(in srgb, var(--primary) 88%, var(--on-primary)); }
-.accounts-cta:active { transform: scale(.98); }
-
-.cta-arrow { width: 17px; height: 17px; flex-shrink: 0; }
-
-/* ---------- アカウントタブ ---------- */
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 2px 16px;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 15px;
-  border-radius: 999px;
-  border: 1px solid var(--outline);
-  background: transparent;
-  color: var(--text-2);
-  font-family: var(--font-sans);
-  font-size: 13.5px;
-  font-weight: 700;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .15s var(--ease-out);
-}
-.chip:hover { background: var(--surface-1); color: var(--text); }
-.chip:active { transform: scale(.95); }
-.chip[aria-pressed="true"] {
-  background: var(--primary-container);
-  border-color: transparent;
-  color: var(--on-primary-container);
-}
-
-.chip-count {
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: color-mix(in srgb, currentColor 12%, transparent);
-  font-size: 11.5px;
-  font-weight: 800;
-  line-height: 1.5;
-}
-
-/* プラットフォーム別リスト */
-.platform-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.platform-card {
-  padding: 10px 12px 8px;
-  border-radius: var(--r-xl);
-  background: var(--surface-1);
-  transition: background-color .3s ease;
-}
-
-.platform-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 6px 12px;
-}
-
-.platform-icon {
-  width: 38px;
-  height: 38px;
   border-radius: 12px;
   display: grid;
   place-items: center;
-  flex-shrink: 0;
-  background: color-mix(in srgb, var(--brand) 12%, transparent);
-  color: var(--brand);
+  background: color-mix(in srgb, var(--brand, var(--primary)) 12%, transparent);
+  color: var(--brand, var(--primary));
 }
-.platform-icon svg { width: 19px; height: 19px; }
+.row-icon svg { width: 18px; height: 18px; }
+.row-icon.is-neutral { --brand: var(--text-2); background: var(--surface-1); }
 
-.platform-name { font-size: 16.5px; font-weight: 800; letter-spacing: .01em; line-height: 1.3; }
-
-.platform-count {
-  margin-left: auto;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-3);
-}
-
-.account-list { display: flex; flex-direction: column; }
-
-.account-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 8px;
-  border-radius: var(--r-md);
-  text-decoration: none;
-  color: var(--text);
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color .18s ease, transform .15s var(--ease-out);
-}
-.account-row + .account-row { border-top: 1px solid color-mix(in srgb, var(--outline) 80%, transparent); }
-.account-row:hover { background: var(--surface-2); }
-.account-row:active { transform: scale(.99); }
-
-.role {
-  flex-shrink: 0;
-  padding: 3px 9px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--bg) 75%, transparent);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.5;
-  color: var(--text-2);
-  white-space: nowrap;
-}
-
-.account-handle {
+.row-text {
+  flex: 1 1 auto;
   min-width: 0;
-  font-family: var(--font-sans);
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.row-label {
   font-size: 15px;
   font-weight: 700;
   white-space: nowrap;
@@ -513,41 +366,131 @@ svg { display: block; }
   text-overflow: ellipsis;
 }
 
-.badge {
-  margin-left: auto;
+.row-sub {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row-arrow {
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
+  color: var(--text-3);
+  transition: color .15s ease;
+}
+.row:hover .row-arrow { color: var(--primary); }
+
+/* ---------- アカウント：見出し・フィルタ ---------- */
+.panel-head { padding: 4px 8px 14px; }
+
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 calc(var(--gutter) * -1) 16px;
+  padding: 2px calc(var(--gutter) + 8px);
+  -webkit-overflow-scrolling: touch;
+}
+.chips::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex: 0 0 auto;
+  height: 36px;
+  padding: 0 14px;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--outline);
+  background: transparent;
+  color: var(--text-2);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.chip:hover { background: var(--surface-1); color: var(--text); }
+.chip[aria-pressed="true"] {
+  background: var(--primary-container);
+  border-color: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+/* ---------- アカウント：プラットフォーム別リスト ---------- */
+.groups { display: flex; flex-direction: column; gap: 28px; }
+
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 6px;
+}
+
+.group-icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
+  color: var(--brand);
+}
+.group-icon svg { width: 16px; height: 16px; }
+
+.group-name {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-2);
+  letter-spacing: .01em;
+}
+
+.account-row .role {
+  flex: 0 0 5.2em;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-row .handle {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* バッジは例外（たまに使う / ほぼ使わない）だけに付く */
+.badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
   border-radius: 999px;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.5;
   white-space: nowrap;
 }
-.badge::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.badge.active { color: var(--st-active); background: var(--st-active-bg); }
 .badge.semi { color: var(--st-semi); background: var(--st-semi-bg); }
 .badge.inactive { color: var(--st-inactive); background: var(--st-inactive-bg); }
 
-.row-arrow {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
-  color: var(--text-3);
-  transition: transform .2s var(--ease-out), color .2s ease;
-}
-.account-row:hover .row-arrow { color: var(--primary); transform: translate(1px, -1px); }
-
 .empty-state {
-  padding: 36px 16px;
+  padding: 40px 8px;
   text-align: center;
   font-size: 14px;
   color: var(--text-2);
@@ -563,85 +506,54 @@ svg { display: block; }
 .brand-github   { --brand: var(--brand-github); }
 
 /* ---------- フッター ---------- */
-.footer { padding: 8px clamp(14px, 3vw, 24px) 32px; }
+.footer {
+  width: 100%;
+  max-width: var(--shell-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter) 28px;
+}
 
 .footer-inner {
-  max-width: 760px;
-  margin: 0 auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
+  justify-content: center;
+  gap: 6px;
   padding-top: 16px;
-  border-top: 1px solid var(--outline);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-2);
+  border-top: 1px solid var(--divider);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
 }
-
-.footer-brand { display: inline-flex; align-items: center; gap: 6px; }
-.footer-mark { width: 18px; height: 18px; }
-
-.footer-links { display: inline-flex; gap: 2px; }
-.footer-links a {
-  padding: 5px 11px;
-  border-radius: 999px;
-  text-decoration: none;
-  color: var(--text-2);
-  transition: background-color .2s ease, color .2s ease;
-}
-.footer-links a:hover { background: var(--surface-1); color: var(--text); }
+.footer-mark { width: 16px; height: 16px; }
 
 /* ---------- レスポンシブ ---------- */
 @media (max-width: 640px) {
   .topbar-inner {
     grid-template-columns: 1fr auto;
     row-gap: 8px;
-    padding: 10px 14px;
+    padding: 10px var(--gutter);
   }
   .segmented { grid-column: 1 / -1; grid-row: 2; width: 100%; }
   .theme-btn { width: 38px; height: 38px; }
-  .brand-mark { width: 32px; height: 32px; border-radius: 11px; }
-  .brand-mark svg { width: 22px; height: 22px; }
 
-  .profile { padding: 20px 18px; gap: 14px; border-radius: var(--r-lg); }
-  .profile-avatar { width: 52px; height: 52px; border-radius: 18px; }
-  .profile-avatar svg { width: 34px; height: 34px; }
+  .profile { padding: 4px 4px 18px; gap: 12px; }
+  .profile-avatar { width: 48px; height: 48px; border-radius: 16px; }
+  .profile-avatar svg { width: 31px; height: 31px; }
 
-  .quick-card { padding: 12px 14px; gap: 12px; border-radius: 20px; }
-  .icon-chip { width: 40px; height: 40px; border-radius: 13px; }
-
-  .platform-card { padding: 8px 8px 6px; border-radius: var(--r-lg); }
-  .platform-head { padding: 6px 6px 10px; }
-  .platform-icon { width: 36px; height: 36px; }
-  .platform-name { font-size: 16px; }
-
-  .account-row { padding: 11px 6px; gap: 8px; }
-  .role { font-size: 11.5px; padding: 2px 7px; }
-  .account-handle { font-size: 14px; }
-  .badge { font-size: 11px; padding: 3px 9px; gap: 4px; }
+  .panel-head { padding: 4px 4px 12px; }
+  .group-head { padding: 0 4px 4px; }
 }
 
-@media (max-width: 430px) {
-  .chips {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .chip { justify-content: center; padding: 9px 8px; }
-}
-
-@media (max-width: 380px) {
-  .seg-btn { font-size: 13px; padding: 9px 8px; }
-  .seg-icon { width: 15px; height: 15px; }
-  .account-row { gap: 6px; }
-  .badge { padding: 3px 8px; }
+@media (max-width: 400px) {
+  .row { gap: 10px; }
+  .account-row .role { flex-basis: 5em; font-size: 12px; }
+  .account-row .handle { font-size: 14px; }
+  .brand-name { font-size: 14px; }
+  .seg-btn { font-size: 13px; }
 }
 
 /* ---------- モーション設定 ---------- */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: .001ms !important;
     animation-iteration-count: 1 !important;

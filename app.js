@@ -33,6 +33,10 @@
     return '<svg aria-hidden="true"><use href="#' + esc(id) + '"/></svg>';
   }
 
+  function arrow(id) {
+    return '<svg class="row-arrow" aria-hidden="true"><use href="#' + esc(id) + '"/></svg>';
+  }
+
   /* ---------------------------------------------------------
      テーマ切替（ライト / ダーク・localStorage 保存）
      --------------------------------------------------------- */
@@ -73,37 +77,31 @@
   }
 
   /* ---------------------------------------------------------
-     クイックアクセス
+     ホーム：主なリンク + アカウント一覧への行
      --------------------------------------------------------- */
-  function quickCard(link) {
-    return '<a class="quick-card brand-' + esc(link.brand) + '" href="' + esc(link.url) + '" target="_blank" rel="noopener">' +
-      '<span class="icon-chip">' + icon(link.icon) + '</span>' +
-      '<span class="quick-text">' +
-        '<span class="quick-label">' + esc(link.label) + '</span>' +
-        '<span class="quick-sub">' + esc(link.sub) + '</span>' +
+  function quickRow(link) {
+    return '<a class="row brand-' + esc(link.brand) + '" href="' + esc(link.url) + '" target="_blank" rel="noopener">' +
+      '<span class="row-icon">' + icon(link.icon) + '</span>' +
+      '<span class="row-text">' +
+        '<span class="row-label">' + esc(link.label) + '</span>' +
+        '<span class="row-sub">' + esc(link.sub) + '</span>' +
       '</span>' +
-      '<svg class="quick-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>' +
+      arrow("i-arrow") +
     '</a>';
   }
 
-  function renderQuickList() {
-    var el = $("#quick-grid");
-    if (!el) return;
-    el.innerHTML = QUICK_LINKS.map(quickCard).join("");
+  function accountsRow() {
+    return '<a class="row" href="#accounts">' +
+      '<span class="row-icon is-neutral">' + icon("i-users") + '</span>' +
+      '<span class="row-text"><span class="row-label">アカウント一覧</span></span>' +
+      arrow("i-chevron") +
+    '</a>';
   }
 
-  /* ---------------------------------------------------------
-     集計
-     --------------------------------------------------------- */
-  function computeTotals() {
-    var totals = { all: 0, active: 0, semi: 0, inactive: 0 };
-    (ACCOUNTS.platforms || []).forEach(function (p) {
-      (p.accounts || []).forEach(function (a) {
-        totals.all += 1;
-        if (totals[a.status] !== undefined) totals[a.status] += 1;
-      });
-    });
-    return totals;
+  function renderHome() {
+    var el = $("#home-list");
+    if (!el) return;
+    el.innerHTML = QUICK_LINKS.map(quickRow).join("") + accountsRow();
   }
 
   /* ---------------------------------------------------------
@@ -112,19 +110,17 @@
   function filterLabel(key) {
     if (key === "all") return "すべて";
     var st = STATUS[key] || {};
-    return st.badge || st.label || key;
+    return st.label || key;
   }
 
-  function renderChips(totals) {
+  function renderChips() {
     var wrap = $("#filter-chips");
     if (!wrap) return;
     var keys = ["all"].concat(STATUS_ORDER);
     wrap.innerHTML = keys.map(function (key) {
-      var count = key === "all" ? totals.all : totals[key];
       var pressed = key === currentFilter;
       return '<button class="chip" type="button" data-filter="' + key + '" aria-pressed="' + pressed + '">' +
-        esc(filterLabel(key)) + '<span class="chip-count">' + count + '</span>' +
-      '</button>';
+        esc(filterLabel(key)) + '</button>';
     }).join("");
 
     $$(".chip", wrap).forEach(function (btn) {
@@ -139,15 +135,18 @@
   }
 
   /* ---------------------------------------------------------
-     アカウント一覧
+     アカウント一覧（バッジは例外のステータスだけ）
      --------------------------------------------------------- */
   function accountRow(a) {
-    var st = STATUS[a.status] || { badge: a.status };
-    return '<a class="account-row" href="' + esc(a.url) + '" target="_blank" rel="noopener">' +
+    var st = STATUS[a.status] || {};
+    var badge = a.status !== "active" && st.badge
+      ? '<span class="badge ' + esc(a.status) + '">' + esc(st.badge) + '</span>'
+      : "";
+    return '<a class="row account-row" href="' + esc(a.url) + '" target="_blank" rel="noopener">' +
       '<span class="role">' + esc(a.role) + '</span>' +
-      '<span class="account-handle">' + esc(a.handle) + '</span>' +
-      '<span class="badge ' + esc(a.status) + '">' + esc(st.badge) + '</span>' +
-      '<svg class="row-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>' +
+      '<span class="handle">' + esc(a.handle) + '</span>' +
+      badge +
+      arrow("i-arrow") +
     '</a>';
   }
 
@@ -168,14 +167,13 @@
       shown += accounts.length;
 
       html.push(
-        '<article class="platform-card brand-' + esc(p.brand) + '">' +
-          '<header class="platform-head">' +
-            '<span class="platform-icon">' + icon(p.icon) + '</span>' +
-            '<h3 class="platform-name">' + esc(p.name) + '</h3>' +
-            '<span class="platform-count">' + accounts.length + '</span>' +
+        '<section class="group brand-' + esc(p.brand) + '">' +
+          '<header class="group-head">' +
+            '<span class="group-icon">' + icon(p.icon) + '</span>' +
+            '<h3 class="group-name">' + esc(p.name) + '</h3>' +
           '</header>' +
-          '<div class="account-list">' + accounts.map(accountRow).join("") + '</div>' +
-        '</article>'
+          '<div class="list">' + accounts.map(accountRow).join("") + '</div>' +
+        '</section>'
       );
     });
 
@@ -187,8 +185,6 @@
      タブ切替（URLハッシュ #home / #accounts と連動）
      ※ #note など未知のハッシュは #home へフォールバック
      --------------------------------------------------------- */
-  var nav = $(".segmented");
-
   function tabFromHash() {
     var h = (location.hash || "").replace(/^#\/?/, "").toLowerCase();
     return TABS.indexOf(h) !== -1 ? h : "home";
@@ -198,7 +194,7 @@
     opts = opts || {};
     if (TABS.indexOf(tab) === -1) tab = "home";
 
-    if (nav) nav.style.setProperty("--seg-index", String(TABS.indexOf(tab)));
+    root.dataset.tab = tab;
 
     $$(".seg-btn").forEach(function (btn) {
       var on = btn.dataset.tab === tab;
@@ -213,13 +209,7 @@
 
     document.title = TAB_TITLES[tab] || TAB_TITLES.home;
 
-    if (opts.scroll !== false) {
-      try {
-        window.scrollTo({ top: 0, behavior: opts.smooth === false ? "auto" : "smooth" });
-      } catch (e) {
-        window.scrollTo(0, 0);
-      }
-    }
+    if (opts.scroll !== false) window.scrollTo(0, 0);
   }
 
   $$(".seg-btn").forEach(function (btn) {
@@ -264,14 +254,9 @@
   /* ---------------------------------------------------------
      初期描画
      --------------------------------------------------------- */
-  var totals = computeTotals();
-
-  renderQuickList();
-  renderChips(totals);
+  renderHome();
+  renderChips();
   renderPlatforms();
-
-  var ctaTotal = $("#cta-total");
-  if (ctaTotal) ctaTotal.textContent = String(totals.all);
 
   if (location.hash && TABS.indexOf(location.hash.slice(1)) === -1 && location.hash !== "#") {
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
