@@ -523,15 +523,6 @@ svg { display: block; }
 }
 .quick-card:hover .quick-arrow { color: var(--brand); transform: translate(2px, -2px); }
 
-/* ブランド色の割り当て */
-.brand-x        { --brand: var(--brand-x); }
-.brand-instagram{ --brand: var(--brand-instagram); }
-.brand-threads  { --brand: var(--brand-threads); }
-.brand-youtube  { --brand: var(--brand-youtube); }
-.brand-niconico { --brand: var(--brand-niconico); }
-.brand-note     { --brand: var(--brand-note); }
-.brand-github   { --brand: var(--brand-github); }
-
 /* ---------- ホーム：運営状況サマリー ---------- */
 .summary {
   display: block;
@@ -727,7 +718,6 @@ svg { display: block; }
   gap: 14px;
 }
 .platform-card {
-  --brand: var(--primary);
   padding: 18px;
   border-radius: var(--r-xl);
   background: var(--card);
@@ -919,6 +909,15 @@ svg { display: block; }
   transition: transform .25s var(--ease-out), color .25s ease;
 }
 .note-hero:hover .note-arrow { color: var(--brand-note); transform: translate(3px, -3px); }
+
+/* ---------- ブランド色の割り当て（各コンポーネントの後に置く） ---------- */
+.brand-x        { --brand: var(--brand-x); }
+.brand-instagram{ --brand: var(--brand-instagram); }
+.brand-threads  { --brand: var(--brand-threads); }
+.brand-youtube  { --brand: var(--brand-youtube); }
+.brand-niconico { --brand: var(--brand-niconico); }
+.brand-note     { --brand: var(--brand-note); }
+.brand-github   { --brand: var(--brand-github); }
 
 /* ---------- フッター ---------- */
 .footer {
