@@ -10,7 +10,7 @@ GitHub Pages でそのまま配信できる静的サイト（HTML / CSS / JS の
 | ファイル | 役割 |
 | --- | --- |
 | `index.html` | ページの骨組み（プロフィール・2タブ・SVGアイコン定義） |
-| `styles.css` | デザイン（シンプルな Material 3 Expressive 風・ライト/ダーク配色） |
+| `styles.css` | デザイン（unslop × Material 3 Expressive のセグメントリスト・ライト/ダーク配色） |
 | `accounts.js` | **アカウント情報などのデータ定義（編集はここ）** |
 | `app.js` | 描画・タブ切替・フィルタ・テーマ切替の処理 |
 | `.nojekyll` | GitHub Pages でそのまま配信するための空ファイル |
@@ -61,9 +61,10 @@ URL の末尾に `#home` / `#accounts` を付けると、そのタブを直接�
 右上のボタンで切り替えられます。選択はブラウザの `localStorage`（キー：`ume-theme`）に保存されます。
 配色は `styles.css` 冒頭の CSS 変数（`:root` と `[data-theme="dark"]`）で管理しています。
 
-- 梅（Primary）：`--primary` / `--primary-container`
-- ごはん（ライト背景）：`--bg` / `--surface-1` / `--surface-2`
-- 海苔（ダーク背景）：`[data-theme="dark"]` の `--bg: #111512` ほか
+- 梅（Primary）：`--primary` / `--primary-container` / `--secondary-container`
+- ごはん（ライト）：`--surface: #F7ECE1` とトーナル面 `--surface-container-lowest`〜`--surface-container-highest`
+- 海苔（ダーク）：`[data-theme="dark"]` の `--surface: #141213` ほか（トーナル面は上ほど明るい）
+- リストのタイル：`--tile`（通常） / `--tile-hover` / `--tile-active`
 
 ## 公開（GitHub Pages）
 

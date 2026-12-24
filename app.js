@@ -52,7 +52,7 @@
       themeBtn.setAttribute("aria-pressed", String(dark));
       themeBtn.title = dark ? "ライトテーマに切り替え" : "ダークテーマに切り替え";
     }
-    if (themeMeta) themeMeta.setAttribute("content", dark ? "#111512" : "#FFFBF7");
+    if (themeMeta) themeMeta.setAttribute("content", dark ? "#141213" : "#F7ECE1");
   }
 
   if (themeBtn) {
