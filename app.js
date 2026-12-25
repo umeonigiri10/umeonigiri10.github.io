@@ -1,7 +1,6 @@
 /* =========================================================
-   うめおにぎり — リンクまとめページ
-   画面の描画・タブ切替（#home / #accounts）・
-   フィルタ・テーマ切替を担当します。
+   うめおにぎり — アカウント一覧ページ
+   一覧の描画・フィルタ・テーマ切替を担当します。
    データは accounts.js を編集してください。
    ========================================================= */
 (function () {
@@ -9,13 +8,7 @@
 
   var ACCOUNTS = window.UME_ACCOUNTS || { platforms: [] };
   var STATUS = window.UME_STATUS || {};
-  var QUICK_LINKS = window.UME_QUICK_LINKS || [];
 
-  var TABS = ["home", "accounts"];
-  var TAB_TITLES = {
-    home: "うめおにぎり",
-    accounts: "アカウント | うめおにぎり"
-  };
   var STATUS_ORDER = ["active", "semi", "inactive"];
 
   var currentFilter = "all";
@@ -74,34 +67,6 @@
     };
     if (media.addEventListener) media.addEventListener("change", onMediaChange);
     else if (media.addListener) media.addListener(onMediaChange);
-  }
-
-  /* ---------------------------------------------------------
-     ホーム：主なリンク + アカウント一覧への行
-     --------------------------------------------------------- */
-  function quickRow(link) {
-    return '<a class="row brand-' + esc(link.brand) + '" href="' + esc(link.url) + '" target="_blank" rel="noopener">' +
-      '<span class="row-icon">' + icon(link.icon) + '</span>' +
-      '<span class="row-text">' +
-        '<span class="row-label">' + esc(link.label) + '</span>' +
-        '<span class="row-sub">' + esc(link.sub) + '</span>' +
-      '</span>' +
-      arrow("i-arrow") +
-    '</a>';
-  }
-
-  function accountsRow() {
-    return '<a class="row" href="#accounts">' +
-      '<span class="row-icon is-neutral">' + icon("i-users") + '</span>' +
-      '<span class="row-text"><span class="row-label">アカウント一覧</span></span>' +
-      arrow("i-chevron") +
-    '</a>';
-  }
-
-  function renderHome() {
-    var el = $("#home-list");
-    if (!el) return;
-    el.innerHTML = QUICK_LINKS.map(quickRow).join("") + accountsRow();
   }
 
   /* ---------------------------------------------------------
@@ -182,84 +147,8 @@
   }
 
   /* ---------------------------------------------------------
-     タブ切替（URLハッシュ #home / #accounts と連動）
-     ※ #note など未知のハッシュは #home へフォールバック
-     --------------------------------------------------------- */
-  function tabFromHash() {
-    var h = (location.hash || "").replace(/^#\/?/, "").toLowerCase();
-    return TABS.indexOf(h) !== -1 ? h : "home";
-  }
-
-  function goTab(tab, opts) {
-    opts = opts || {};
-    if (TABS.indexOf(tab) === -1) tab = "home";
-
-    root.dataset.tab = tab;
-
-    $$(".seg-btn").forEach(function (btn) {
-      var on = btn.dataset.tab === tab;
-      btn.setAttribute("aria-selected", String(on));
-      btn.tabIndex = on ? 0 : -1;
-    });
-
-    TABS.forEach(function (t) {
-      var panel = $("#panel-" + t);
-      if (panel) panel.hidden = t !== tab;
-    });
-
-    document.title = TAB_TITLES[tab] || TAB_TITLES.home;
-
-    if (opts.scroll !== false) window.scrollTo(0, 0);
-  }
-
-  $$(".seg-btn").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var tab = btn.dataset.tab;
-      if (location.hash !== "#" + tab) location.hash = tab;
-      else goTab(tab);
-    });
-
-    btn.addEventListener("keydown", function (e) {
-      var i = TABS.indexOf(btn.dataset.tab);
-      var next = null;
-      if (e.key === "ArrowRight") next = (i + 1) % TABS.length;
-      else if (e.key === "ArrowLeft") next = (i - 1 + TABS.length) % TABS.length;
-      else if (e.key === "Home") next = 0;
-      else if (e.key === "End") next = TABS.length - 1;
-      if (next === null) return;
-      e.preventDefault();
-      var nextTab = TABS[next];
-      var nextBtn = $('.seg-btn[data-tab="' + nextTab + '"]');
-      if (nextBtn) nextBtn.focus();
-      if (location.hash !== "#" + nextTab) location.hash = nextTab;
-      else goTab(nextTab);
-    });
-  });
-
-  window.addEventListener("hashchange", function () {
-    goTab(tabFromHash());
-  });
-
-  /* 同じタブのリンクを押したときも先頭へ戻す */
-  document.addEventListener("click", function (e) {
-    var link = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
-    if (!link) return;
-    var target = link.getAttribute("href").slice(1);
-    if (TABS.indexOf(target) !== -1 && location.hash === "#" + target) {
-      e.preventDefault();
-      goTab(target);
-    }
-  });
-
-  /* ---------------------------------------------------------
      初期描画
      --------------------------------------------------------- */
-  renderHome();
   renderChips();
   renderPlatforms();
-
-  if (location.hash && TABS.indexOf(location.hash.slice(1)) === -1 && location.hash !== "#") {
-    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
-  }
-  goTab(tabFromHash(), { scroll: false });
 })();

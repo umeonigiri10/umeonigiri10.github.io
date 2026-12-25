@@ -3,7 +3,7 @@
    unslop × Material 3 Expressive
    - 影なし・トーナル色面の階層だけで浮きを出す
    - M3E セグメントリスト（角丸タイル＋3pxの背景ギャップ）
-   - ホーム / アカウント の2タブで1つの共通骨格
+   - アカウント一覧の1ページ完結
    ========================================================= */
 
 /* ---------- テーマ変数（ライト：ごはんクリーム） ---------- */
@@ -128,7 +128,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
-  /* タブ切替でスクロールバーの有無が変わっても幅を動かさない */
   scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
 }
@@ -180,14 +179,13 @@ svg { display: block; }
   max-width: var(--shell-max);
   margin: 0 auto;
   padding: 12px var(--gutter);
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
 }
 
 .brand {
-  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -213,67 +211,8 @@ svg { display: block; }
 
 .brand-name { font-weight: 800; font-size: 16px; letter-spacing: .01em; white-space: nowrap; }
 
-/* セグメントタブ（M3E Expressive Segmented Pill・2タブ） */
-.segmented {
-  --seg-index: 0;
-  position: relative;
-  justify-self: center;
-  display: flex;
-  width: 280px;
-  padding: 4px;
-  background: var(--surface-container-high);
-  border-radius: 999px;
-  transition: background-color .25s ease;
-}
-html[data-tab="accounts"] .segmented { --seg-index: 1; }
-
-.seg-thumb {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
-  width: calc((100% - 8px) / 2);
-  border-radius: 999px;
-  background: var(--secondary-container);
-  transform: translateX(calc(var(--seg-index) * 100%));
-  transition: transform .3s var(--ease-out), background-color .25s ease;
-}
-
-.seg-btn {
-  position: relative;
-  z-index: 1;
-  flex: 1 1 0;
-  min-width: 0;
-  height: 40px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text-2);
-  font-family: var(--font-sans);
-  font-size: 14.5px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  white-space: nowrap;
-  -webkit-tap-highlight-color: transparent;
-  transition: color .18s ease, background-color .18s ease;
-}
-.seg-btn:hover { color: var(--text); }
-.seg-btn[aria-selected="true"] { color: var(--on-secondary-container); }
-.seg-btn[aria-selected="false"]:hover {
-  background: color-mix(in srgb, var(--surface-container-highest) 70%, transparent);
-}
-
-.seg-icon { width: 18px; height: 18px; flex-shrink: 0; }
-
 /* テーマ切替ボタン */
 .theme-btn {
-  justify-self: end;
   position: relative;
   width: 40px;
   height: 40px;
@@ -300,7 +239,7 @@ html[data-tab="accounts"] .segmented { --seg-index: 1; }
 [data-theme="dark"] .theme-icon.sun { opacity: 1; transform: rotate(0) scale(1); }
 [data-theme="dark"] .theme-icon.moon { opacity: 0; transform: rotate(90deg) scale(.5); }
 
-/* ---------- ページ共通（1つの骨格） ---------- */
+/* ---------- ページ ---------- */
 .page {
   flex: 1;
   width: 100%;
@@ -309,8 +248,6 @@ html[data-tab="accounts"] .segmented { --seg-index: 1; }
   padding: clamp(12px, 2.4vw, 20px) var(--gutter) 48px;
 }
 
-.panel[hidden] { display: none; }
-
 .page-title {
   font-size: clamp(26px, 4.4vw, 30px);
   font-weight: 800;
@@ -318,7 +255,7 @@ html[data-tab="accounts"] .segmented { --seg-index: 1; }
   line-height: 1.2;
 }
 
-/* ---------- ホーム：プロフィール（大きなトーナルカード） ---------- */
+/* ---------- プロフィール（大きなトーナルカード） ---------- */
 .profile {
   display: flex;
   align-items: center;
@@ -399,48 +336,6 @@ html[data-tab="accounts"] .segmented { --seg-index: 1; }
   transition-duration: .08s;
 }
 
-.row-icon {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: var(--r-icon);
-  corner-shape: squircle;
-  display: grid;
-  place-items: center;
-  background: color-mix(in srgb, var(--brand, var(--primary)) 15%, var(--tile));
-  color: var(--brand, var(--primary));
-  transition: background-color .18s ease;
-}
-.row-icon svg { width: 20px; height: 20px; }
-.row-icon.is-neutral { --brand: var(--primary); background: var(--primary-soft); }
-
-.row-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  line-height: 1.35;
-}
-
-.row-label {
-  font-size: 15.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.row-sub {
-  margin-top: 1px;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .row-arrow {
   width: 16px;
   height: 16px;
@@ -450,9 +345,7 @@ html[data-tab="accounts"] .segmented { --seg-index: 1; }
 }
 .row:hover .row-arrow { color: var(--primary); }
 
-/* ---------- アカウント：見出し・フィルタ ---------- */
-.panel-head { padding: 2px var(--lead) 14px; }
-
+/* ---------- フィルタチップ ---------- */
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -488,7 +381,7 @@ html[data-tab="accounts"] .segmented { --seg-index: 1; }
   color: var(--on-secondary-container);
 }
 
-/* ---------- アカウント：プラットフォーム別リスト ---------- */
+/* ---------- プラットフォーム別リスト ---------- */
 .groups { display: flex; flex-direction: column; gap: 28px; }
 
 .group { display: flex; flex-direction: column; gap: 10px; }
@@ -584,22 +477,15 @@ html[data-tab="accounts"] .segmented { --seg-index: 1; }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
   padding-top: 20px;
   font-size: 12px;
   font-weight: 500;
   color: var(--text-3);
 }
-.footer-mark { width: 16px; height: 16px; }
 
 /* ---------- レスポンシブ ---------- */
 @media (max-width: 700px) {
-  .topbar-inner {
-    grid-template-columns: 1fr auto;
-    row-gap: 8px;
-    padding: 10px var(--gutter);
-  }
-  .segmented { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+  .topbar-inner { padding: 10px var(--gutter); }
 }
 
 @media (max-width: 640px) {
@@ -607,14 +493,12 @@ html[data-tab="accounts"] .segmented { --seg-index: 1; }
     --lead: 12px;
   }
 
-  .seg-btn { height: 40px; }
   .theme-btn { width: 40px; height: 40px; }
 
   .profile { padding: 16px var(--inset); gap: 14px; }
   .profile-avatar { width: 56px; height: 56px; border-radius: 20px; }
   .profile-avatar svg { width: 35px; height: 35px; }
 
-  .panel-head { padding: 2px var(--lead) 12px; }
   .group-head { padding: 0 var(--lead); }
 
   .chips { gap: 5px; margin-bottom: 18px; }
@@ -626,7 +510,6 @@ html[data-tab="accounts"] .segmented { --seg-index: 1; }
   .account-row .role { flex-basis: 5em; font-size: 12px; }
   .account-row .handle { font-size: 14.5px; }
   .brand-name { font-size: 15px; }
-  .seg-btn { font-size: 14px; }
 }
 
 /* ---------- モーション設定 ---------- */
