@@ -220,7 +220,6 @@ svg { display: block; }
   justify-self: center;
   display: flex;
   width: 280px;
-  max-width: 100%;
   padding: 4px;
   background: var(--surface-container-high);
   border-radius: 999px;
@@ -594,17 +593,20 @@ html[data-tab="accounts"] .segmented { --seg-index: 1; }
 .footer-mark { width: 16px; height: 16px; }
 
 /* ---------- レスポンシブ ---------- */
-@media (max-width: 640px) {
-  :root {
-    --lead: 12px;
-  }
-
+@media (max-width: 700px) {
   .topbar-inner {
     grid-template-columns: 1fr auto;
     row-gap: 8px;
     padding: 10px var(--gutter);
   }
   .segmented { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --lead: 12px;
+  }
+
   .seg-btn { height: 40px; }
   .theme-btn { width: 40px; height: 40px; }
 
