@@ -16,15 +16,17 @@ iframe { border: 0; width: 390px; height: 844px; background: #fff; display: bloc
   var q = new URLSearchParams(location.search);
   var page = q.get("page") === "accounts" ? "accounts" : "home";
   var theme = q.get("theme") === "dark" ? "dark" : "light";
-  var h = parseInt(q.get("h") || "844", 10);
+  var hParam = q.get("h") || "844";
   var f = document.createElement("iframe");
-  f.style.height = h + "px";
   f.id = "frame";
-  f.src = "index.html?v=2#" + page;
+  f.src = "index.html?v=3#" + page;
   document.body.appendChild(f);
-  f.addEventListener("load", function () {
+  function apply() {
     try {
       var doc = f.contentDocument;
+      // モバイルのオーバーレイスクロールバーに近づける（プレビューだけの調整）
+      doc.documentElement.style.scrollbarGutter = "auto";
+      doc.documentElement.style.scrollbarWidth = "none";
       doc.documentElement.dataset.theme = theme;
       var cb = q.get("cb");
       if (cb) {
@@ -32,8 +34,15 @@ iframe { border: 0; width: 390px; height: 844px; background: #fff; display: bloc
         if (link) link.href = "styles.css?cb=" + encodeURIComponent(cb);
       }
       f.contentWindow.scrollTo(0, 0);
+      requestAnimationFrame(function () {
+        try {
+          var h = hParam === "auto" ? doc.documentElement.scrollHeight : parseInt(hParam, 10);
+          f.style.height = Math.max(1, h) + "px";
+        } catch (e) {}
+      });
     } catch (e) {}
-  });
+  }
+  f.addEventListener("load", apply);
 })();
 </script>
 </body>
