@@ -219,7 +219,8 @@ svg { display: block; }
   position: relative;
   justify-self: center;
   display: flex;
-  width: min(300px, 100%);
+  width: 280px;
+  max-width: 100%;
   padding: 4px;
   background: var(--surface-container-high);
   border-radius: 999px;
